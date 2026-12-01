@@ -5,14 +5,16 @@ let rematchWait=.8,scoreRun=null,normalState=null,scoreBest=0;
 try{scoreBest=Math.max(0,Number(localStorage.getItem('armstrong-score-best-v1'))||0);}catch{}
 let started=false,paused=false,combo=0,lastHit=0,lastFrame=performance.now(),ctx,toastTimer,saveTimer=0;
 const video=$('video'),music=$('music'),arena=$('arena');music.volume=.35;
-const motion=new PunchMotion(),screen=video.getContext("2d"),pages=new Map();let lastSprite=-1,loadWarning=false;
+const motion=new PunchMotion(),screen=video.getContext("2d"),pages=new Map();let lastSprite=-1,lastBlend=0,loadWarning=false;
 function loadPage(page){
  if(page<0||page>313)return null;
  if(pages.has(page)){const image=pages.get(page);pages.delete(page);pages.set(page,image);return image;}
  const image=new Image();pages.set(page,image);
- image.onload=()=>drawPunch();image.onerror=()=>{if(!loadWarning){loadWarning=true;toast("パンチ映像を読み込めません。punch-hdフォルダーを確認してください");}};
- image.src="punch-hd/"+page+".webp?v=public1";
- while(pages.size>3)pages.delete(pages.keys().next().value);
+ image.decoding="async";
+ if(!started&&page===0)image.onload=()=>{if(!started)drawPunch();};
+ image.onerror=()=>{if(!loadWarning){loadWarning=true;toast("パンチ映像を読み込めません。punch-hdフォルダーを確認してください");}};
+ image.src="punch-hd/"+page+".jpg?v=original1";
+ while(pages.size>5)pages.delete(pages.keys().next().value);
  return image;
 }
 function drawPunch(){
@@ -23,21 +25,28 @@ function drawPunch(){
  if(image&&image.complete&&image.naturalWidth){
   const fraction=position-i,next=Math.min(motion.limit,i+1);
   const nextImage=smooth&&fraction>0?loadPage(Math.floor(next/6)):null;
-  if(position!==lastSprite||smooth){
+  const blend=nextImage?.complete&&nextImage.naturalWidth?fraction:0;
+  if(position!==lastSprite||blend!==lastBlend){
    screen.globalAlpha=1;
    screen.drawImage(image,(cell%3)*1918,Math.floor(cell/3)*1078,1918,1078,0,0,1918,1078);
-   if(nextImage&&nextImage.complete&&nextImage.naturalWidth){
-    const nextCell=next%6;screen.globalAlpha=fraction;
+   if(blend>0){
+    const nextCell=next%6;screen.globalAlpha=blend;
     screen.drawImage(nextImage,(nextCell%3)*1918,Math.floor(nextCell/3)*1078,1918,1078,0,0,1918,1078);
     screen.globalAlpha=1;
    }
-   lastSprite=position;
+   lastSprite=position;lastBlend=blend;
   }
  }
- const near=motion.direction>0?cell>=3:cell<=2;
- if(near&&(page+motion.direction)*6<=(motion.scene?motion.scene.end:motion.limit))loadPage(page+motion.direction);
+ const direction=motion.scene?1:motion.direction;
+ const endPage=Math.floor((motion.scene?.end??motion.limit)/6);
+ const startPage=Math.floor((motion.scene?0:motion.start)/6);
+ // Keep the next two sheets ready before crossing a sheet boundary.
+ for(let offset=1;offset<=2;offset++){
+  const nextPage=page+offset*direction;
+  if(nextPage>=startPage&&nextPage<=endPage)loadPage(nextPage);
+ }
 }
-loadPage(0);loadPage(1);
+loadPage(0);loadPage(175);loadPage(176);loadPage(177);
 const normalNumber=new Intl.NumberFormat('ja-JP',{maximumFractionDigits:0}),compactNumber=new Intl.NumberFormat('ja-JP',{notation:'compact',maximumFractionDigits:0});
 const fmt=n=>(n>=100000?compactNumber:normalNumber).format(n);
 // Integer game units represent 0.0001 damage each; existing saves retain their balance.
