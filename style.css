@@ -73,3 +73,7 @@ body.cinema .arena-label,body.cinema .arena-footer,body.cinema .vignette,body.ci
 
 #scoreHud{position:absolute;bottom:16px;left:20px;right:20px;z-index:16;display:flex;gap:24px;flex-wrap:wrap;background:#080b10df;padding:14px 18px;color:white;font:16px Arial,sans-serif;pointer-events:none} #scoreHud b{font-size:24px;color:#ffd27d}
 #scorePrompt,#scoreResult{position:absolute;z-index:19;left:50%;top:50%;transform:translate(-50%,-50%);background:#0b1016ed;border:1px solid #707984;padding:28px;text-align:center;color:white;width:min(460px,90%);font-size:22px} #scorePrompt{pointer-events:none} #scorePrompt span{display:block;font-size:14px;margin-top:12px} #scoreResult strong{display:block;font:600 42px Arial,sans-serif;margin:20px 0} #scoreResult button,#startScore{padding:14px 20px;font-size:16px;margin:6px;background:#28323e;color:white;border:1px solid #75808b} #scoreHud[hidden],#scorePrompt[hidden],#scoreResult[hidden],.boss-hud[hidden],#normalMode[hidden]{display:none} .game-toolbar button:disabled{opacity:.4;cursor:default}
+
+#introVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.arena:fullscreen #introVideo,body.cinema .arena #introVideo{object-fit:contain}
+#introVideo[hidden]{display:none}
